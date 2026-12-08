@@ -10,8 +10,8 @@ from media.media import *
 
 # 定义图像宽度和高度常量
 # (Define image width and height constants)
-WIDTH = 640
-HEIGHT = 480
+WIDTH = 1920
+HEIGHT = 1080
 
 # 初始化传感器变量为空
 # (Initialize sensor variable as None)
