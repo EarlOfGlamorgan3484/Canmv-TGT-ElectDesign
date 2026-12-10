@@ -6,7 +6,7 @@ from media.media import *
 # ========== 配置区 ==========
 PICTURE_WIDTH = 400
 PICTURE_HEIGHT = 240
-DISPLAY_MODE = "LCD"  # "VIRT" / "LCD" / "HDMI"
+DISPLAY_MODE = "VIRT"  # "VIRT" / "LCD" / "HDMI"
 
 if DISPLAY_MODE == "VIRT":
     DISPLAY_WIDTH, DISPLAY_HEIGHT = ALIGN_UP(1920, 16), 1080
@@ -44,12 +44,12 @@ try:
         clock.tick()
         os.exitpoint()
         img = sensor.snapshot()
-        coloredimg = img
-        img = img.to_grayscale()
+        
+        imggray = img.to_grayscale(copy=True) #先写上copy=true
     
-        img = img.binary([(67,102)])
+        imggray = imggray.binary([(67,102)])
 
-        rects = img.find_rects(threshold=5000)
+        rects = imggray.find_rects(threshold=3000)
 
         for rect in rects:
             corner = rect.corners()
@@ -64,7 +64,7 @@ try:
             color=(255, 0, 0), scale=1, thickness=1
         )
         img.compressed_for_ide();
-        Display.show_image(coloredimg)
+        # Display.show_image(img)
         print("fps: {}".format(clock.fps()))
 except KeyboardInterrupt as e:
     print("用户中断: ", e)
