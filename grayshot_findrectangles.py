@@ -44,7 +44,9 @@ try:
         clock.tick()
         os.exitpoint()
         img = sensor.snapshot()
+        coloredimg = img
         img = img.to_grayscale()
+    
         img = img.binary([(67,102)])
 
         rects = img.find_rects(threshold=5000)
@@ -61,7 +63,8 @@ try:
             10, 10, 24, "fps: {}".format(clock.fps()),
             color=(255, 0, 0), scale=1, thickness=1
         )
-        Display.show_image(img)
+        img.compressed_for_ide();
+        Display.show_image(coloredimg)
         print("fps: {}".format(clock.fps()))
 except KeyboardInterrupt as e:
     print("用户中断: ", e)
