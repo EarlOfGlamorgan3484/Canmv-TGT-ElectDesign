@@ -30,8 +30,8 @@ def convert_lab_thresholds(openmv_thresholds):
 
 frame_drawn = cv2.cvtColor(frame_drawn, cv2.COLOR_BGR2LAB)  # Convert RGB to BGR for OpenCV
 
-lower_,upper_ = convert_lab_thresholds([,,,,,]) 
-
+lower_bound = convert_lab_thresholds([12,24,-7,5,-8,8]) 
+upper_bound = convert_lab_thresholds([12,24,-7,5,-8,8])
 
 
 
