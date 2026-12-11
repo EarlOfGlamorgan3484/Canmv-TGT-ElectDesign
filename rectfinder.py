@@ -1,5 +1,3 @@
-# demo_camera_find_rects.py - 摄像头实时找矩形示例
-# 使用 sensor 获取图像 → Threshold → findContours → approxPolyDP 识别矩形
 
 import time, os, gc, sys
 from media.sensor import *
@@ -27,7 +25,7 @@ def find_rectangles(img_np):
     gray = cv2.cvtColor(img_np, cv2.COLOR_BGR2GRAY)
     blurred = cv2.GaussianBlur(gray, (5, 5), 0)
 
-    binary = cv2.adaptiveThreshold(blurred, 255,
+    binary = cv2.adaptiveThreshold( blurred,255,
                                     cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
                                     cv2.THRESH_BINARY_INV, 11, 2)
 

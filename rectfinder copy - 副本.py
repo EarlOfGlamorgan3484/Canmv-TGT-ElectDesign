@@ -17,9 +17,9 @@ def init_camera():
     sensor.reset()
     sensor.set_framesize(width=DETECT_WIDTH, height=DETECT_HEIGHT)
     sensor.set_pixformat(Sensor.RGB888)
-    sensor.run()
+    # sensor.run()
     time.sleep(0.5)
-
+    return sensor
 
 def convert_lab_thresholds(openmv_thresholds):
     l_min, l_max, a_min, a_max, b_min, b_max = openmv_thresholds
@@ -28,7 +28,7 @@ def convert_lab_thresholds(openmv_thresholds):
     return lower_bound, upper_bound
 
 
-frame_drawn = cv2.cvtColor(frame_drawn, cv2.COLOR_BGR2LAB)  # Convert RGB to BGR for OpenCV
+frame_drawn = cv2.cvtColor( cv2.COLOR_BGR2LAB)  # Convert RGB to BGR for OpenCV
 
 lower_bound = convert_lab_thresholds([12,24,-7,5,-8,8]) 
 upper_bound = convert_lab_thresholds([12,24,-7,5,-8,8])
@@ -72,11 +72,19 @@ def find_rectangles(img_np):
     return rect_count
 
 def main():
-    init_camera()
+    sensor = init_camera()
     Display.init(Display.ST7701, width=800, height=480, to_ide=True)
+    MediaManager.init()
+    sensor.run()
+
+
+
+
 
     fps_time = time.ticks_ms()
     frame_cnt = 0
+
+
     try:
         while True:
             img = sensor.snapshot()
@@ -95,6 +103,9 @@ def main():
         if isinstance(sensor, Sensor):
             sensor.stop()
         Display.deinit()
+        os.exitpoint(os.EXITPOINT_ENABLE_SLEEP)
+        time.sleep_ms(100)
+        MediaManager.deinit()
 
 if __name__ == "__main__":
     main()
