@@ -8,8 +8,11 @@ from media.sensor import *
 from media.display import *
 from media.media import *
 
+# 调试显示模式："COLOR" / "GRAY" / "BLUR" / "EDGES" / "MASK"
+DEBUG_VIEW = "MASK"
+
 # 摄像头和LCD处理分辨率
-FRAME_WIDTH = 640
+FRAME_WIDTH = 800
 FRAME_HEIGHT = 480
 LCD_WIDTH = 800
 LCD_HEIGHT = 480
@@ -24,7 +27,7 @@ APPROX_RATIO = 0.02
 
 # 矩形检测定义参数
 MIN_AREA = 800
-MAX_AREA = 600000
+MAX_AREA = 6000000
 MIN_RECT_WIDTH = 40
 MIN_RECT_HEIGHT = 40
 
@@ -138,12 +141,44 @@ def main():
             #             (30, 110),
             #             cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 2)
 
-            # 为了铺满 800x480 LCD，这里把 640x480 放大显示
-            show_np = cv2.resize(frame, (LCD_WIDTH, LCD_HEIGHT))
-            show_img = image.Image(LCD_WIDTH, LCD_HEIGHT, image.RGB888,
-                                   alloc=image.ALLOC_REF, data=show_np)
+            if DEBUG_VIEW == "COLOR":
+             show_np = cv2.resize(frame, (LCD_WIDTH, LCD_HEIGHT))
+             show_img = image.Image(LCD_WIDTH, LCD_HEIGHT, image.RGB888,
+                           alloc=image.ALLOC_REF, data=show_np)
+            
+            if DEBUG_VIEW == "GRAY":
+             show_np = cv2.resize(gray, (LCD_WIDTH, LCD_HEIGHT))
+             show_img = image.Image(LCD_WIDTH, LCD_HEIGHT, image.GRAYSCALE,
+                           alloc=image.ALLOC_REF, data=show_np)
+            if DEBUG_VIEW == "BLUR":
+             show_np = cv2.resize(blur, (LCD_WIDTH, LCD_HEIGHT))
+             show_img = image.Image(LCD_WIDTH, LCD_HEIGHT, image.GRAYSCALE,
+                           alloc=image.ALLOC_REF, data=show_np)
+            if DEBUG_VIEW == "EDGES":
+             show_np = cv2.resize(edges, (LCD_WIDTH, LCD_HEIGHT))
+             show_img = image.Image(LCD_WIDTH, LCD_HEIGHT, image.GRAYSCALE,
+                           alloc=image.ALLOC_REF, data=show_np)
+            if DEBUG_VIEW == "MASK":
+                # if COLOR_FILTER_ENABLE:
+                #     show_np = cv2.resize(mask, (LCD_WIDTH, LCD_HEIGHT))
+                #     show_img = image.Image(LCD_WIDTH, LCD_HEIGHT, image.GRAYSCALE,
+                #                alloc=image.ALLOC_REF, data=show_np)
+                # else:
+                 show_np = cv2.resize(frame, (LCD_WIDTH, LCD_HEIGHT))
+                 show_img = image.Image(LCD_WIDTH, LCD_HEIGHT, image.RGB888,
+                               alloc=image.ALLOC_REF, data=show_np)
 
             Display.show_image(show_img)
+
+
+
+
+            # # 为了铺满 800x480 LCD，这里把 640x480 放大显示
+            # show_np = cv2.resize(frame, (LCD_WIDTH, LCD_HEIGHT))
+            # show_img = image.Image(LCD_WIDTH, LCD_HEIGHT, image.RGB888,
+            #                        alloc=image.ALLOC_REF, data=show_np)
+
+            # Display.show_image(show_img)
             gc.collect()
 
     except KeyboardInterrupt:
