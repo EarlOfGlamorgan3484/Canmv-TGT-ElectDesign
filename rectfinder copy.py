@@ -83,6 +83,7 @@ def main():
 
     fps_time = time.ticks_ms()
     frame_cnt = 0
+    n=0
 
 
     try:
@@ -138,7 +139,7 @@ def main():
                         cv2.line(img, p_1, p_2, (0, 255, 0), 2)
                         cv2.line(img, p_2, p_3, (0, 255, 0), 2)
                         cv2.line(img, p_3, p_0, (0, 255, 0), 2)
-            
+                        n+=1
 
 
 
@@ -159,8 +160,8 @@ def main():
                 fps = frame_cnt
                 frame_cnt = 0
                 fps_time = time.ticks_ms()
-                # print(f"FPS: {fps}, 检测到矩形: {n}")
-                print(f"FPS: {fps}, 检测到矩形: {0}")
+                print(f"FPS: {fps}, 检测到矩形: {n}")
+                # print(f"FPS: {fps}, 检测到矩形: {0}")
     finally:
         if isinstance(sensor, Sensor):
             sensor.stop()

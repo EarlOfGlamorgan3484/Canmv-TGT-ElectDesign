@@ -9,7 +9,7 @@ from media.display import *
 from media.media import *
 
 # 调试显示模式："COLOR" / "GRAY" / "BLUR" / "EDGES" / "MASK"
-DEBUG_VIEW = "MASK"
+DEBUG_VIEW = "EDGES"
 
 # 摄像头和LCD处理分辨率
 FRAME_WIDTH = 800
