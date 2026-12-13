@@ -1,5 +1,5 @@
-import sensor
-import lcd
+from ulab import sensor
+from ulab import lcd
 import time
 
 
@@ -21,11 +21,12 @@ while True:
 
     img=sensor.snapshot()
 
-    blobs = img.find_blobs([thresholds])
-    if blobs != None:
+    blobs = img.find_blobs(thresholds)
+    #if blobs != None:
+    if blobs:
         for each in blobs:
-            tmp=img.draw_rectangle(each[0:4])
-            tmp=img.draw_cross(each[5], each[6])
+            img.draw_rectangle(each[0:4])
+            img.draw_cross(each[5], each[6])
 
     lcd.display(img)     
     print(clock.fps())  

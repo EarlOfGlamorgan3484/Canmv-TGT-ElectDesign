@@ -12,8 +12,7 @@ from media.media import *
 
 FRAME_WIDTH = 800
 FRAME_HEIGHT = 480
-LCD_WIDTH = 800
-LCD_HEIGHT = 480
+
 
 DISPLAY_TYPE = Display.ST7701
 
@@ -48,8 +47,12 @@ MIN_RECTANGLE_HEIGHT = 40
 
 
 
-def is_TGT_rectangle(approaximation, area):
-    x, y, width, height = cv2.boundingRect(approaximation)
+def is_TGT_rectangle(PolygonPoints, area):
+    if len(PolygonPoints) != 4:
+        return False
+
+    x, y, width, height = cv2.boundingRect(PolygonPoints)
+
     if width <= 0 or height <= 0:
         return False
     if width < MIN_RECTANGLE_WIDTH or height < MIN_RECTANGLE_HEIGHT:
@@ -63,6 +66,7 @@ def is_TGT_rectangle(approaximation, area):
         return False #除以0不好玩
 
     fill_ratio = area / rectangle_area
+
     if fill_ratio < 0.5:
         return False
 
@@ -81,7 +85,7 @@ def main():
         sensor.set_framesize(width=FRAME_WIDTH, height=FRAME_HEIGHT)
         sensor.set_pixformat(Sensor.RGB888)
 
-        Display.init(DISPLAY_TYPE, width=LCD_WIDTH, height=LCD_HEIGHT, to_ide=True)
+        Display.init(DISPLAY_TYPE, width=FRAME_WIDTH, height=FRAME_HEIGHT, to_ide=True)
         MediaManager.init()    
 
         sensor.run()
@@ -104,7 +108,7 @@ def main():
         #     frame_bgr = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
 
         #     lab = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2LAB)
-        #     red_slayer = cv2.inRange(lab, lower_bound, upper_bound)
+        #     red_slayer = cv2.inRange(slab, lower_bound, upper_bound)
         #     red_slayer = cv2.dilate(red_slayer, kernel, iterations=1)
         #    # red_slayer = cv2.morphologyEx(red_slayer, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5)))
 
@@ -112,11 +116,6 @@ def main():
 
         #     not_red_mask = cv2.bitwise_not(red_slayer)
         #     edges = cv2.bitwise_and(edges, not_red_mask)
-
-
-
-
-
 
 
             contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -132,30 +131,32 @@ def main():
                     continue
 
                 epsilon = APPROXIMATE_RATIO * cv2.arcLength(cnt, True)
-                approximate = cv2.approxPolyDP(cnt, epsilon, True)
+                PolygonPoints = cv2.approxPolyDP(cnt, epsilon, True)
 
-                if len(approximate) != 4:
-                    continue
-
-                if not is_TGT_rectangle(approximate, area):
+                if not is_TGT_rectangle(PolygonPoints, area):
                     continue
 
                 if area > best_area:
                     best_area = area
-                    best_points = approximate
-                    best_rectangle = cv2.boundingRect(approximate)
+                    best_points = PolygonPoints
+                    best_rectangle = cv2.boundingRect(PolygonPoints)
+
 
             if best_points is not None:
                 rectangle_count = 1
                 cv2.drawContours(frame, [best_points], -1, (0, 255, 0), 2)
 
-                LeftX, TopY, RightX, BottomY = best_rectangle
-                TGT_Center_X = LeftX + RightX // 2
-                TGT_Center_Y = TopY + BottomY // 2 #像红蓝二分查找
+                LeftX, TopY, Xlen, YLen = best_rectangle
+                TGT_Center_X = LeftX + Xlen // 2
+                TGT_Center_Y = TopY + YLen // 2 #像红蓝二分查找
+
+
                 img_center_x = FRAME_WIDTH // 2
                 img_center_y = FRAME_HEIGHT // 2
                 offset_x = TGT_Center_X - img_center_x
                 offset_y = TGT_Center_Y - img_center_y
+
+
 
                 cv2.circle(frame, (TGT_Center_X, TGT_Center_Y), 6, (0, 0, 255), -1)
                 
@@ -174,11 +175,9 @@ def main():
             cv2.putText(frame, "FPS: %.1f TGTCount: %d" % (fps, rectangle_count), (30, 60),
                         cv2.FONT_HERSHEY_SIMPLEX, 1.0, (128, 26, 255), 2)
          
-            show_np = cv2.resize(frame, (LCD_WIDTH, LCD_HEIGHT))
-            show_img = image.Image(LCD_WIDTH, LCD_HEIGHT, image.RGB888,
-                               alloc=image.ALLOC_REF, data=show_np)
+           
 
-            Display.show_image(show_img)
+            Display.show_image(img)
 
 
             gc.collect()
